@@ -1,0 +1,149 @@
+
+generator client {
+  	provider = "prisma-client-js"
+}
+
+datasource db {
+  	provider = "postgresql"
+}
+
+enum Roles {
+	TEACHER
+	STUDENT
+	ADMIN
+	SUPERADMIN
+}
+
+enum WeekDays {
+	MONDAY
+	TUESDAY
+	WEDNESDAY
+	THURSDAY
+	FRIDAY
+	SATURDAY
+	SUNDAY
+}
+
+enum Status {
+	ACTIVE
+	INACTIVE
+	FREEZE
+	COMPLETED
+}
+
+model User {
+	id Int @id @default(autoincrement())
+	fullname String
+	email String @unique
+	contact String @unique
+	password String 
+	address String
+	photo String
+	role Roles @default(ADMIN)
+	status Status @default(ACTIVE)
+	created_at DateTime @default(now())
+	updated_at DateTime @updatedAt
+
+	groups Group[]
+}
+
+model Teacher {
+	id Int @id @default(autoincrement())
+	fullname String
+	email String @unique
+	contact String @unique
+	password String 
+	address String
+	photo String
+	role Roles @default(TEACHER)
+	status Status @default(ACTIVE)
+	created_at DateTime @default(now())
+	updated_at DateTime @updatedAt
+
+	teacherGroups TeacherGroup[]
+}
+
+model Student {
+	id Int @id @default(autoincrement())
+	fullname String
+	email String @unique
+	contact String @unique
+	password String 
+	address String
+	photo String
+	role Roles @default(STUDENT)
+	status Status @default(ACTIVE)
+	created_at DateTime @default(now())
+	updated_at DateTime @updatedAt
+
+	studentGroups StudentGroup[]
+}
+
+model Course {
+	id Int @id @default(autoincrement())
+	name String @unique
+	price Decimal
+	duration_month Int
+	duration_hours Int
+	status Status @default(ACTIVE)
+	created_at DateTime @default(now())
+	updated_at DateTime @updatedAt
+
+	groups Group[]
+}
+
+model Room {
+	id Int @id @default(autoincrement())
+	name String @unique
+	capacity Int
+	status Status @default(ACTIVE)
+	created_at DateTime @default(now()) 
+	updated_at DateTime @updatedAt
+
+	groups Group[]
+}
+
+model Group {
+	id Int @id @default(autoincrement())
+	name String @unique
+	week_days WeekDays[] 
+	start_time String
+	courseId Int
+	roomId Int
+	userId Int
+	status Status @default(ACTIVE) 
+	created_at DateTime @default(now())
+	updated_at DateTime @updatedAt
+
+	course Course @relation(fields: [courseId], references: [id])
+	room Room @relation(fields: [roomId], references: [id])
+	user User @relation(fields: [userId], references: [id])
+
+	studentGroups StudentGroup[]
+
+	teacherGroups TeacherGroup[]
+}  
+
+model StudentGroup {
+	id Int @id @default(autoincrement())
+	groupId Int
+	studentId Int
+	status Status @default(ACTIVE)
+	created_at DateTime @default(now())
+	updated_at DateTime @updatedAt 
+
+	group Group @relation(fields: [groupId], references: [id])
+	student Student @relation(fields: [studentId], references: [id])
+}
+
+model TeacherGroup {
+	id Int @id @default(autoincrement())
+	groupId Int
+	teacherId Int
+	status Status @default(ACTIVE) 
+	created_at DateTime @default(now())
+	updated_at DateTime @updatedAt
+
+	group Group @relation(fields: [groupId], references: [id])
+	teacher Teacher @relation(fields: [teacherId], references: [id]) 
+}
